@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Business Sales Performance Analytics | Future Interns – DS Task 01</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --bg: #0b0e1a;
+    --surface: #131729;
+    --card: #1a1f35;
+    --border: #252d4a;
+    --accent: #6c63ff;
+    --accent2: #00d4aa;
+    --accent3: #ff6b6b;
+    --accent4: #ffd166;
+    --text: #e8eaf0;
+    --muted: #7b82a0;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #0d1030 0%, #1a1050 50%, #0d1030 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo-area { display: flex; align-items: center; gap: 14px; }
+  .logo-badge {
+    width: 42px; height: 42px; background: var(--accent);
+    border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 800;
+  }
+  .header-title { font-size: 15px; font-weight: 700; letter-spacing: 0.5px; }
+  .header-sub { font-size: 11px; color: var(--muted); font-family: var(--mono); margin-top: 2px; }
+  .repo-tag {
+    background: rgba(108,99,255,0.15); border: 1px solid rgba(108,99,255,0.4);
+    color: var(--accent); padding: 6px 14px; border-radius: 6px;
+    font-size: 12px; font-family: var(--mono); font-weight: 600;
+    letter-spacing: 1px;
+  }
+
+  /* LAYOUT */
+  main { padding: 28px 32px; max-width: 1400px; margin: 0 auto; }
+
+  .section-label {
+    font-size: 10px; font-family: var(--mono); color: var(--accent);
+    letter-spacing: 2px; text-transform: uppercase; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* KPI CARDS */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .kpi-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .kpi-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  }
+  .kpi-card.rev::before { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .kpi-card.orders::before { background: linear-gradient(90deg, var(--accent2), #06b6d4); }
+  .kpi-card.aov::before { background: linear-gradient(90deg, var(--accent4), #f97316); }
+  .kpi-card.units::before { background: linear-gradient(90deg, var(--accent3), #ec4899); }
+
+  .kpi-icon { font-size: 24px; margin-bottom: 12px; }
+  .kpi-value {
+    font-size: 28px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 4px;
+    font-family: var(--mono);
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .kpi-delta {
+    font-size: 11px; margin-top: 8px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 3px;
+    background: rgba(0,212,170,0.1); color: var(--accent2);
+    padding: 3px 8px; border-radius: 4px;
+  }
+
+  /* CHARTS GRID */
+  .charts-row { display: grid; gap: 16px; margin-bottom: 16px; }
+  .charts-row-2 { grid-template-columns: 1fr 1fr; }
+  .charts-row-3 { grid-template-columns: 2fr 1fr; }
+
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+  }
+  .chart-title {
+    font-size: 14px; font-weight: 700; margin-bottom: 4px;
+  }
+  .chart-desc { font-size: 12px; color: var(--muted); margin-bottom: 20px; }
+  .chart-wrap { position: relative; }
+
+  /* INSIGHTS */
+  .insights-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 28px; }
+  .insight-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px;
+  }
+  .insight-title { font-size: 13px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .insight-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .insight-item:last-child { border-bottom: none; }
+  .insight-rank {
+    font-family: var(--mono); font-size: 10px; color: var(--muted);
+    min-width: 22px;
+  }
+  .insight-name { flex: 1; margin-left: 8px; }
+  .insight-val { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--accent2); }
+  .bar-fill {
+    height: 4px; border-radius: 2px; margin-top: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+
+  /* RECOMMENDATIONS */
+  .rec-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+  .rec-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px;
+    border-left: 4px solid var(--accent);
+  }
+  .rec-card.warn { border-left-color: var(--accent4); }
+  .rec-card.danger { border-left-color: var(--accent3); }
+  .rec-icon { font-size: 20px; margin-bottom: 10px; }
+  .rec-title { font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+  .rec-body { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  /* FOOTER */
+  footer {
+    margin-top: 32px; padding: 24px 32px;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: var(--muted);
+  }
+  footer strong { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <div class="logo-badge">📊</div>
+    <div>
+      <div class="header-title">Business Sales Performance Analytics</div>
+      <div class="header-sub">Future Interns · Data Science & Analytics · 2024</div>
+    </div>
+  </div>
+  <div class="repo-tag">FUTURE_DS_01</div>
+</header>
+
+<main>
+
+  <!-- KPIs -->
+  <div class="section-label">Key Performance Indicators</div>
+  <div class="kpi-grid">
+    <div class="kpi-card rev">
+      <div class="kpi-icon">💰</div>
+      <div class="kpi-value">₹11.24L</div>
+      <div class="kpi-label">Total Revenue (2024)</div>
+      <div class="kpi-delta">↑ Q4 Peak: ₹3.45L</div>
+    </div>
+    <div class="kpi-card orders">
+      <div class="kpi-icon">🛒</div>
+      <div class="kpi-value">1,000</div>
+      <div class="kpi-label">Total Orders Processed</div>
+      <div class="kpi-delta">↑ Avg 83/month</div>
+    </div>
+    <div class="kpi-card aov">
+      <div class="kpi-icon">📈</div>
+      <div class="kpi-value">₹1,124</div>
+      <div class="kpi-label">Avg Order Value</div>
+      <div class="kpi-delta">↑ Electronics driven</div>
+    </div>
+    <div class="kpi-card units">
+      <div class="kpi-icon">📦</div>
+      <div class="kpi-value">5,101</div>
+      <div class="kpi-label">Total Units Sold</div>
+      <div class="kpi-delta">↑ 5.1 units/order avg</div>
+    </div>
+  </div>
+
+  <!-- Revenue by Quarter + Category Donut -->
+  <div class="section-label">Revenue Trends</div>
+  <div class="charts-row charts-row-3" style="margin-bottom:16px">
+    <div class="chart-card">
+      <div class="chart-title">Monthly Revenue Trend — 2024</div>
+      <div class="chart-desc">Revenue performance across all 12 months showing Q4 surge</div>
+      <div class="chart-wrap"><canvas id="monthlyChart" height="180"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Revenue by Category</div>
+      <div class="chart-desc">Electronics dominates at 70.7% of total revenue</div>
+      <div class="chart-wrap"><canvas id="categoryDonut" height="180"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Regional + Top Products -->
+  <div class="charts-row charts-row-2" style="margin-bottom:28px">
+    <div class="chart-card">
+      <div class="chart-title">Regional Sales Comparison</div>
+      <div class="chart-desc">Revenue and order volume breakdown by region</div>
+      <div class="chart-wrap"><canvas id="regionalChart" height="180"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Top 10 Products by Revenue</div>
+      <div class="chart-desc">Smart Watch leads — all top 5 are Electronics</div>
+      <div class="chart-wrap"><canvas id="topProductsChart" height="180"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Quarterly bar -->
+  <div class="section-label">Quarterly Analysis</div>
+  <div class="chart-card" style="margin-bottom:28px">
+    <div class="chart-title">Quarterly Revenue Breakdown</div>
+    <div class="chart-desc">Q4 (Oct–Dec) delivered the highest revenue at ₹3.45L — 30.7% of annual total</div>
+    <div class="chart-wrap"><canvas id="quarterlyChart" height="100"></canvas></div>
+  </div>
+
+  <!-- Insight Tables -->
+  <div class="section-label">Performance Insights</div>
+  <div class="insights-grid">
+    <div class="insight-card">
+      <div class="insight-title">🏆 Top Products</div>
+      <div class="insight-item">
+        <span class="insight-rank">#1</span>
+        <span class="insight-name">Smart Watch</span>
+        <span class="insight-val">₹1.80L</span>
+      </div>
+      <div class="bar-fill" style="width:100%"></div>
+      <div class="insight-item">
+        <span class="insight-rank">#2</span>
+        <span class="insight-name">Laptop Pro</span>
+        <span class="insight-val">₹1.60L</span>
+      </div>
+      <div class="bar-fill" style="width:89%"></div>
+      <div class="insight-item">
+        <span class="insight-rank">#3</span>
+        <span class="insight-name">BT Speaker</span>
+        <span class="insight-val">₹1.52L</span>
+      </div>
+      <div class="bar-fill" style="width:85%"></div>
+      <div class="insight-item">
+        <span class="insight-rank">#4</span>
+        <span class="insight-name">Wireless Earbuds</span>
+        <span class="insight-val">₹1.52L</span>
+      </div>
+      <div class="bar-fill" style="width:84%"></div>
+      <div class="insight-item">
+        <span class="insight-rank">#5</span>
+        <span class="insight-name">Tablet X</span>
+        <span class="insight-val">₹1.50L</span>
+      </div>
+      <div class="bar-fill" style="width:83%"></div>
+    </div>
+
+    <div class="insight-card">
+      <div class="insight-title">🗺️ Regional Leaders</div>
+      <div class="insight-item">
+        <span class="insight-rank">#1</span>
+        <span class="insight-name">West</span>
+        <span class="insight-val">₹2.70L</span>
+      </div>
+      <div class="bar-fill" style="width:100%"></div>
+      <div class="insight-item">
+        <span class="insight-rank">#2</span>
+        <span class="insight-name">East</span>
+        <span class="insight-val">₹2.64L</span>
+      </div>
+      <div class="bar-fill" style="width:98%"></div>
+      <div class="insight-item">
+        <span class="insight-rank">#3</span>
+        <span class="insight-name">North</span>
+        <span class="insight-val">₹2.43L</span>
+      </div>
+      <div class="bar-fill" style="width:90%"></div>
+      <div class="insight-item">
+        <span class="insight-rank">#4</span>
+        <span class="insight-name">South</span>
+        <span class="insight-val">₹2.16L</span>
+      </div>
+      <div class="bar-fill" style="width:80%"></div>
+      <div class="insight-item">
+        <span class="insight-rank">#5</span>
+        <span class="insight-name">Central</span>
+        <span class="insight-val">₹1.32L</span>
+      </div>
+      <div class="bar-fill" style="width:49%"></div>
+    </div>
+
+    <div class="insight-card">
+      <div class="insight-title">📂 Category Revenue Share</div>
+      <div class="insight-item">
+        <span class="insight-rank">#1</span>
+        <span class="insight-name">Electronics</span>
+        <span class="insight-val">70.7%</span>
+      </div>
+      <div class="bar-fill" style="width:100%; background: linear-gradient(90deg,#6c63ff,#00d4aa)"></div>
+      <div class="insight-item">
+        <span class="insight-rank">#2</span>
+        <span class="insight-name">Home & Garden</span>
+        <span class="insight-val">11.6%</span>
+      </div>
+      <div class="bar-fill" style="width:16%; background: linear-gradient(90deg,#00d4aa,#06b6d4)"></div>
+      <div class="insight-item">
+        <span class="insight-rank">#3</span>
+        <span class="insight-name">Clothing</span>
+        <span class="insight-val">7.5%</span>
+      </div>
+      <div class="bar-fill" style="width:10.6%; background: linear-gradient(90deg,#ffd166,#f97316)"></div>
+      <div class="insight-item">
+        <span class="insight-rank">#4</span>
+        <span class="insight-name">Sports</span>
+        <span class="insight-val">4.8%</span>
+      </div>
+      <div class="bar-fill" style="width:6.8%; background: linear-gradient(90deg,#ff6b6b,#ec4899)"></div>
+      <div class="insight-item">
+        <span class="insight-rank">#5</span>
+        <span class="insight-name">Others</span>
+        <span class="insight-val">5.4%</span>
+      </div>
+      <div class="bar-fill" style="width:7.6%; background: var(--muted)"></div>
+    </div>
+  </div>
+
+  <!-- Recommendations -->
+  <div class="section-label">Actionable Recommendations</div>
+  <div class="rec-grid">
+    <div class="rec-card">
+      <div class="rec-icon">🚀</div>
+      <div class="rec-title">Scale Electronics Category</div>
+      <div class="rec-body">Electronics drives 70.7% of revenue with Smart Watch as the star. Expand the product line, introduce bundle offers (Watch + Earbuds), and increase stock ahead of Q4 to capitalise on the proven holiday surge.</div>
+    </div>
+    <div class="rec-card warn">
+      <div class="rec-icon">🗺️</div>
+      <div class="rec-title">Boost Central Region</div>
+      <div class="rec-body">Central region contributes only ₹1.32L (11.7%) vs West's ₹2.70L. Deploy targeted marketing campaigns, regional promotions, and consider local distribution partnerships to close this revenue gap.</div>
+    </div>
+    <div class="rec-card danger">
+      <div class="rec-icon">📅</div>
+      <div class="rec-title">Address Q1–Q3 Revenue Dip</div>
+      <div class="rec-body">Q1–Q3 each average ₹2.60L while Q4 peaks at ₹3.45L. Launch mid-year flash sales, loyalty reward events in Q2, and back-to-school campaigns in Q3 to smooth out the annual revenue distribution.</div>
+    </div>
+    <div class="rec-card">
+      <div class="rec-icon">👗</div>
+      <div class="rec-title">Grow Underperforming Categories</div>
+      <div class="rec-body">Books (₹0.15L) and Food & Beverage (₹0.13L) together account for less than 2.5% of revenue despite 200 combined orders. Revisit pricing, curate top-seller collections, and use cross-sell from Electronics.</div>
+    </div>
+    <div class="rec-card warn">
+      <div class="rec-icon">🎯</div>
+      <div class="rec-title">Optimise Discount Strategy</div>
+      <div class="rec-body">60% of orders carry a discount of 5–20%. Analyse which discounts actually drive incremental orders vs. eroding margin. Shift to personalised discounts for high-LTV customers instead of blanket promotions.</div>
+    </div>
+    <div class="rec-card">
+      <div class="rec-icon">📊</div>
+      <div class="rec-title">Launch a Loyalty Programme</div>
+      <div class="rec-body">With 1,000 unique customer transactions tracked, build a tiered loyalty programme. Repeat customers in Electronics and Home & Garden categories can drive 20–30% revenue lift based on industry benchmarks.</div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <span>Future Interns · Data Science & Analytics Internship · <strong>FUTURE_DS_01</strong></span>
+  <span>Dataset: 1,000 transactions · Period: Jan–Dec 2024 · Analysis by: DS Intern</span>
+</footer>
+
+<script>
+// ── Color palette ──────────────────────────────────────────
+const C = {
+  purple: '#6c63ff', teal: '#00d4aa', yellow: '#ffd166',
+  red: '#ff6b6b', blue: '#06b6d4', orange: '#f97316',
+  pink: '#ec4899', muted: '#7b82a0', border: '#252d4a',
+  text: '#e8eaf0'
+};
+const gridColor = 'rgba(37,45,74,0.6)';
+const textColor = '#7b82a0';
+
+Chart.defaults.color = textColor;
+Chart.defaults.borderColor = gridColor;
+Chart.defaults.font.family = "'Inter', sans-serif";
+
+// ── Monthly Revenue ────────────────────────────────────────
+const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const monthlyRev = [87432, 78564, 83694, 91230, 87110, 88099, 84670, 90345, 87206, 108923, 109840, 126000];
+
+new Chart(document.getElementById('monthlyChart'), {
+  type: 'line',
+  data: {
+    labels: months,
+    datasets: [{
+      label: 'Revenue (₹)',
+      data: monthlyRev,
+      borderColor: C.purple,
+      backgroundColor: 'rgba(108,99,255,0.12)',
+      borderWidth: 2.5,
+      pointBackgroundColor: C.purple,
+      pointRadius: 4,
+      fill: true, tension: 0.4
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: gridColor } },
+      y: { grid: { color: gridColor }, ticks: { callback: v => '₹'+(v/1000).toFixed(0)+'K' } }
+    }
+  }
+});
+
+// ── Category Donut ─────────────────────────────────────────
+new Chart(document.getElementById('categoryDonut'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Electronics','Home & Garden','Clothing','Sports','Toys','Books','Food & Bev'],
+    datasets: [{
+      data: [794389, 130050, 84587, 54184, 32822, 14983, 13099],
+      backgroundColor: [C.purple, C.teal, C.yellow, C.red, C.blue, C.orange, C.pink],
+      borderWidth: 2, borderColor: '#1a1f35'
+    }]
+  },
+  options: {
+    cutout: '65%',
+    plugins: {
+      legend: { position: 'right', labels: { font: { size: 11 }, padding: 12 } },
+      tooltip: { callbacks: { label: ctx => ` ₹${(ctx.parsed/100000).toFixed(2)}L` } }
+    }
+  }
+});
+
+// ── Regional Chart ─────────────────────────────────────────
+new Chart(document.getElementById('regionalChart'), {
+  type: 'bar',
+  data: {
+    labels: ['West','East','North','South','Central'],
+    datasets: [
+      {
+        label: 'Revenue (₹)',
+        data: [269618, 263781, 243394, 215737, 131584],
+        backgroundColor: [C.purple, C.teal, C.yellow, C.red, C.muted],
+        borderRadius: 6, yAxisID: 'y'
+      },
+      {
+        label: 'Orders',
+        data: [200, 203, 261, 193, 143],
+        type: 'line',
+        borderColor: C.orange, backgroundColor: 'transparent',
+        borderWidth: 2, pointRadius: 5, yAxisID: 'y1'
+      }
+    ]
+  },
+  options: {
+    plugins: { legend: { labels: { font: { size: 11 } } } },
+    scales: {
+      y: { grid: { color: gridColor }, ticks: { callback: v => '₹'+(v/1000).toFixed(0)+'K' } },
+      y1: { position: 'right', grid: { display: false }, title: { display: true, text: 'Orders' } }
+    }
+  }
+});
+
+// ── Top Products ───────────────────────────────────────────
+new Chart(document.getElementById('topProductsChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Smart Watch','Laptop Pro','BT Speaker','Earbuds','Tablet X','Air Purifier','Coffee Maker','Winter Jacket','Dumbbells','Yoga Mat'],
+    datasets: [{
+      label: 'Revenue (₹)',
+      data: [180124, 159728, 152372, 152122, 150042, 48230, 41560, 32450, 24890, 18760],
+      backgroundColor: [
+        C.purple, C.purple, C.purple, C.purple, C.purple,
+        C.teal, C.teal, C.yellow, C.red, C.red
+      ],
+      borderRadius: 4
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: gridColor }, ticks: { callback: v => '₹'+(v/1000).toFixed(0)+'K' } },
+      y: { grid: { display: false }, ticks: { font: { size: 11 } } }
+    }
+  }
+});
+
+// ── Quarterly ──────────────────────────────────────────────
+new Chart(document.getElementById('quarterlyChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Q1 (Jan–Mar)','Q2 (Apr–Jun)','Q3 (Jul–Sep)','Q4 (Oct–Dec)'],
+    datasets: [{
+      label: 'Revenue (₹)',
+      data: [249690, 267439, 262221, 344763],
+      backgroundColor: [C.muted, C.teal, C.teal, C.purple],
+      borderRadius: 8
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: gridColor } },
+      y: { grid: { color: gridColor }, ticks: { callback: v => '₹'+(v/1000).toFixed(0)+'K' } }
+    }
+  }
+});
+</script>
+</body>
+</html>
